@@ -1,10 +1,9 @@
 import { Link, Navigate } from "react-router-dom";
-import { useSelector } from "react-redux";
-
+import {  useSelector } from "react-redux";
 const Home = () => {
   const { user } = useSelector((state) => state.auth);
 
-  // If the logged-in user is an admin, redirect them to the Admin Dashboard
+  
   if (user && user.role === "admin") {
     return <Navigate to="/admin" replace />;
   }
@@ -13,7 +12,7 @@ const Home = () => {
     <div className="flex flex-col items-center justify-center min-h-[70vh] text-center">
       <div className="space-y-6 max-w-2xl px-4 animate-in fade-in zoom-in duration-500">
         <h1 className="text-5xl md:text-7xl font-bold tracking-tight bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent pb-2">
-          Welcome, {user?.name}!
+          Welcome, {user.email}
         </h1>
 
         <p className="text-xl text-slate-400 leading-relaxed">

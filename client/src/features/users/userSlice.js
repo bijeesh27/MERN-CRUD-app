@@ -1,9 +1,8 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import api from "../../api/axios.js";
 
 const API_URL = "/api/admin/users/";
 
-// Get token helper
 const getToken = (thunkAPI) => {
   const token = thunkAPI.getState().auth.token;
   return {
@@ -13,13 +12,12 @@ const getToken = (thunkAPI) => {
   };
 };
 
-// Get all users
 export const getUsers = createAsyncThunk(
   "users/getAll",
   async (search = "", thunkAPI) => {
     try {
       const config = getToken(thunkAPI);
-      const res = await axios.get(API_URL + `?search=${search}`, config);
+      const res = await api.get(API_URL + `?search=${search}`, config);
       return res.data;
     } catch (error) {
       const message =
@@ -33,13 +31,12 @@ export const getUsers = createAsyncThunk(
   },
 );
 
-// Create user
 export const createUser = createAsyncThunk(
   "users/create",
   async (userData, thunkAPI) => {
     try {
       const config = getToken(thunkAPI);
-      const res = await axios.post(API_URL, userData, config);
+      const res = await api.post(API_URL, userData, config);
       return res.data;
     } catch (error) {
       const message =
@@ -53,13 +50,12 @@ export const createUser = createAsyncThunk(
   },
 );
 
-// Delete user
 export const deleteUser = createAsyncThunk(
   "users/delete",
   async (id, thunkAPI) => {
     try {
       const config = getToken(thunkAPI);
-      await axios.delete(API_URL + id, config);
+      await api.delete(API_URL + id, config);
       return id;
     } catch (error) {
       const message =
@@ -73,13 +69,12 @@ export const deleteUser = createAsyncThunk(
   },
 );
 
-// Update user (Optional but good for CRUD)
 export const updateUser = createAsyncThunk(
   "users/update",
   async ({ id, userData }, thunkAPI) => {
     try {
       const config = getToken(thunkAPI);
-      const res = await axios.put(API_URL + id, userData, config);
+      const res = await api.put(API_URL + id, userData, config);
       return res.data;
     } catch (error) {
       const message =
@@ -112,7 +107,6 @@ const userSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // Get Users
       .addCase(getUsers.pending, (state) => {
         state.isLoading = true;
       })
@@ -125,7 +119,6 @@ const userSlice = createSlice({
         state.isError = true;
         state.message = action.payload;
       })
-      // Create User
       .addCase(createUser.pending, (state) => {
         state.isLoading = true;
       })
@@ -139,7 +132,6 @@ const userSlice = createSlice({
         state.isError = true;
         state.message = action.payload;
       })
-      // Delete User
       .addCase(deleteUser.pending, (state) => {
         state.isLoading = true;
       })
@@ -153,7 +145,6 @@ const userSlice = createSlice({
         state.isError = true;
         state.message = action.payload;
       })
-      // Update User
       .addCase(updateUser.pending, (state) => {
         state.isLoading = true;
       })

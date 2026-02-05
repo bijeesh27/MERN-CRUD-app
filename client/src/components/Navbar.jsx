@@ -64,8 +64,6 @@ const Navbar = () => {
                     Login
                   </NavLink>
 
-                  {/* Register keeps its distinct button look, but we can add an active indicator if needed. 
-                       For now, let's keep it as a Call-to-Action button. */}
                   <NavLink to="/register" className={linkClass}>
                     Register
                   </NavLink>

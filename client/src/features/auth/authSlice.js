@@ -1,14 +1,13 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import api from "../../api/axios.js";
 
-// User Login
 export const loginUser = createAsyncThunk(
   "auth/loginUser",
   async (data, thunkAPI) => {
-    console.log(data)
+    console.log("thisis thunkapi",thunkAPI);
     try {
-      const res = await axios.post("/api/auth/login", data);
-      console.log(typeof(res))
+      const res = await api.post("/api/auth/login", data);
+      console.log(typeof res);
       return res.data;
     } catch (error) {
       const message =
@@ -21,14 +20,13 @@ export const loginUser = createAsyncThunk(
     }
   },
 );
-console.log(typeof(loginUser))
+console.log(typeof loginUser);
 
-// Admin Login
 export const adminLogin = createAsyncThunk(
   "auth/adminLogin",
   async (data, thunkAPI) => {
     try {
-      const res = await axios.post("/api/auth/admin-login", data);
+      const res = await api.post("/api/auth/admin-login", data);
       return res.data;
     } catch (error) {
       const message =
@@ -42,12 +40,11 @@ export const adminLogin = createAsyncThunk(
   },
 );
 
-// Register User
 export const registerUser = createAsyncThunk(
   "auth/register",
   async (data, thunkAPI) => {
     try {
-      const res = await axios.post("/api/auth/register", data);
+      const res = await api.post("/api/auth/register", data);
       return res.data;
     } catch (error) {
       const message =
@@ -61,15 +58,12 @@ export const registerUser = createAsyncThunk(
   },
 );
 
-// --- Update User Profile (Support for Image Upload) ---
 export const updateUserProfile = createAsyncThunk(
   "auth/updateProfile",
   async (userData, thunkAPI) => {
     try {
       const token = thunkAPI.getState().auth.token;
 
-      // We must send multipart/form-data when uploading files
-      // 'userData' here is a FormData object containing text fields and the file
       const config = {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -77,7 +71,34 @@ export const updateUserProfile = createAsyncThunk(
         },
       };
 
-      const res = await axios.put("/api/users/profile", userData, config);
+      const res = await api.put("/api/users/profile", userData, config);
+      return res.data;
+    } catch (error) {
+      const message =
+        (error.response &&
+          error.response.data &&
+          error.response.data.message) ||
+        error.message ||
+        error.toString();
+      return thunkAPI.rejectWithValue(message);
+    }
+  },
+);
+
+export const getProfile = createAsyncThunk(
+  "auth/getProfile",
+  async (_, thunkAPI) => {
+    try {
+      const token = thunkAPI.getState().auth.token;
+      if (!token) return thunkAPI.rejectWithValue("No token found");
+
+      const config = {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      };
+
+      const res = await api.get("/api/users/profile", config);
       return res.data;
     } catch (error) {
       const message =
@@ -117,7 +138,6 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // User Login
       .addCase(loginUser.pending, (state) => {
         state.isLoading = true;
       })
@@ -126,7 +146,7 @@ const authSlice = createSlice({
         state.isSuccess = true;
         state.user = action.payload;
         state.token = action.payload.token;
-        console.log(action.payload)
+        console.log(action.payload);
         localStorage.setItem("token", action.payload.token);
         localStorage.setItem("user", JSON.stringify(action.payload));
       })
@@ -136,7 +156,6 @@ const authSlice = createSlice({
         state.message = action.payload;
         state.user = null;
       })
-      // Admin Login
       .addCase(adminLogin.pending, (state) => {
         state.isLoading = true;
       })
@@ -154,25 +173,19 @@ const authSlice = createSlice({
         state.message = action.payload;
         state.user = null;
       })
-      // Register User
       .addCase(registerUser.pending, (state) => {
         state.isLoading = true;
       })
       .addCase(registerUser.fulfilled, (state, action) => {
         state.isLoading = false;
         state.isSuccess = true;
-        // Depending on backend, register might auto-login or not. Assuming it doesn't return token immediately or we want them to login.
-        // If it does return token, we can set it. Usually safer to redirect to login.
-        // Let's assume we just want to notify success.
         state.message = "Registration successful! Please login.";
       })
       .addCase(registerUser.rejected, (state, action) => {
         state.isLoading = false;
         state.isError = true;
-        state.message = action.payload; // Use payload from rejectWithValue
         state.user = null;
       })
-      // Update Profile
       .addCase(updateUserProfile.pending, (state) => {
         state.isLoading = true;
       })
@@ -180,7 +193,6 @@ const authSlice = createSlice({
         state.isLoading = false;
         state.isSuccess = true;
         state.user = action.payload;
-        // Update user in localStorage
         localStorage.setItem("user", JSON.stringify(action.payload));
         state.message = "Profile updated successfully";
       })
@@ -188,6 +200,16 @@ const authSlice = createSlice({
         state.isLoading = false;
         state.isError = true;
         state.message = action.payload;
+      })
+      .addCase(getProfile.fulfilled, (state, action) => {
+        state.user = action.payload;
+        localStorage.setItem("user", JSON.stringify(action.payload));
+      })
+      .addCase(getProfile.rejected, (state) => {
+        state.user = null;
+        state.token = null;
+        localStorage.removeItem("user");
+        localStorage.removeItem("token");
       });
   },
 });

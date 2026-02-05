@@ -37,7 +37,7 @@ export const login = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
-        profileImage: user.profileImage, // Include profileImage
+        profileImage: user.profileImage, 
         token: generateToken(user._id),
       });
     } else {
@@ -58,7 +58,7 @@ export const adminLogin = async (req, res) => {
         _id: admin._id,
         name: admin.name,
         role: admin.role,
-        profileImage: admin.profileImage, // Include profileImage
+        profileImage: admin.profileImage, 
         token: generateToken(admin._id),
       });
     } else {
